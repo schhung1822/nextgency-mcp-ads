@@ -29,6 +29,8 @@
 
 Script `install-ads-mcp.sh` (nằm trong repo <https://github.com/schhung1822/nextgency-mcp-ads> ở `scripts/install-ads-mcp.sh`; script không chứa bí mật — vẫn cần tài khoản GitHub được Nextgency cấp quyền + token mới cài được) làm tự động các mục 3.4, 3.5, 4, 6, 7 (và 10b.4 với Cloudflare Tunnel) trên **VPS mới** Ubuntu 22.04/24.04 hoặc Debian 12/13 (amd64/arm64), bằng **một lệnh**. Thời gian khoảng 5-15 phút, phần lớn là tải Docker và image. Các mục còn lại của tài liệu này vẫn dùng để hiểu hệ thống, xử lý sự cố và cài tay.
 
+Khách không tự cài được và nhờ Nextgency cài hộ (dùng tài khoản GitHub của Nextgency, khách không cần GitHub): nhân sự Nextgency làm theo [nextgency-cai-dat-ho.md](nextgency-cai-dat-ho.md).
+
 ### 0.1 Cần chuẩn bị
 | Thứ cần có | Ghi chú |
 |---|---|
