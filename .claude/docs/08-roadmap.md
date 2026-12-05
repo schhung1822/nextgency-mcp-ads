@@ -98,7 +98,7 @@
 Phần **ứng dụng** (web + worker + DB):
 - [x] Bảng `system_update_requests` (migrations `0002` + `0003`, CHECK status/step/target_version chặt, unique index một phần 1 yêu cầu mở, index `created_at`) + khoá nội bộ `app_settings` (`update_latest`, `update_check_error`, `updater_heartbeat`) tách khỏi form Cài đặt
 - [x] `src/lib/version.ts` (semver chặt `vX.Y.Z`, bỏ qua pre-release; không import gì để client dùng được) + `src/server/app-version.ts` (`getAppVersion()`: `APP_BUILD_VERSION` → `package.json`) + test
-- [x] Kiểm tra GitHub (`UPDATE_REPO` mặc định `schhung1822/nextgency-mcp-ads`, `UPDATE_GITHUB_TOKEN` tuỳ chọn): `/releases/latest` → fallback `/tags` theo semver, timeout, lỗi thân thiện (kho riêng tư, 401, rate limit), token không lọt vào log/lỗi - `src/server/jobs/lib/update-check.ts`
+- [x] Kiểm tra GitHub (`UPDATE_REPO` mặc định `nextgency-vn/ads-mcp`, `UPDATE_GITHUB_TOKEN` tuỳ chọn): `/releases/latest` → fallback `/tags` theo semver, timeout, lỗi thân thiện (kho riêng tư, 401, rate limit), token không lọt vào log/lỗi - `src/server/jobs/lib/update-check.ts`
 - [x] Job `update.check` mỗi 6 giờ (`20 */6 * * *`), không ghi `activity_logs`
 - [x] Service `src/server/services/updates.ts` (`getUpdateStatus`, `getVersionBadge`, `checkForUpdatesNow`, `startUpdate`) + server action `checkUpdatesAction` / `startUpdateAction` (admin + re-auth) + `GET /api/updates/status` (admin, no-store, chịu lỗi)
 - [x] Giao diện: `/settings/updates` (admin; tiến trình theo bước có poll chịu được lúc web khởi động lại; lịch sử; trạng thái updater + hướng dẫn chạy tay), dòng "Phiên bản vX" trong menu người dùng (desktop + sheet Menu di động) cho mọi người, chấm cảnh báo + mục "Có bản mới" cho admin, cảnh báo ở Tổng quan, thẻ liên kết ở Cài đặt, `PageGuide`
@@ -193,7 +193,7 @@ Quyết định G1–G7 (cách A tham chiếu; thư mục công ty + riêng; ả
 Quyết định chủ dự án: **1 token GitHub** (PAT classic `repo` + `read:packages`) cho clone + GHCR + `UPDATE_GITHUB_TOKEN`; script hỏi GitHub username + token (nhập ẩn); cài **bản phát hành mới nhất** (`--version` để ghim); cuối cùng in link `/setup` + setup key; swap khi RAM ít; tường lửa + cập nhật tự động mặc định bật; HTTPS: tự động (Caddy) hoặc Cloudflare Tunnel.
 - [x] `scripts/install-ads-mcp.sh` (installer 1.0.0) + `scripts/ads-mcp` (status, logs, doctor, setup-key, token, update, update-config, backup)
 - [x] Thử trong container sạch (Docker-in-Docker): cài mới Ubuntu 24.04 + Debian 12, Cloudflare Tunnel (token giả), chạy lại (giữ nguyên secret), đổi phiên bản, mọi lệnh `ads-mcp`, các tình huống lỗi; shellcheck sạch
-- [x] Repo installer riêng của noti.vn (**không còn dùng**: script nằm trong repo chính `schhung1822/nextgency-mcp-ads`) (script + `ads-mcp` + README + SHA256SUMS + LICENSE), ruleset bảo vệ `main` (chặn xoá, force-push, chỉ admin được push)
+- [x] Repo installer riêng của noti.vn (**không còn dùng**: script nằm trong repo chính `nextgency-vn/ads-mcp`) (script + `ads-mcp` + README + SHA256SUMS + LICENSE), ruleset bảo vệ `main` (chặn xoá, force-push, chỉ admin được push)
 - [x] Tài liệu: `docs/deploy-vps.md` §0 cài nhanh + §5 một token + §15.2 bước 7b đồng bộ repo công khai; `.env.example`, `docker-compose.yml`, README, `van-hanh.md`, 07-deployment
 - [ ] **Thử trên VPS thật**: chứng chỉ Let's Encrypt thật, Cloudflare Tunnel thật, tạo swap, UFW, token có hạn dùng, chấp nhận lời mời repo, arm64
 **Đạt khi**: một người không rành kỹ thuật cài được trên VPS mới chỉ bằng 2 dòng lệnh + trả lời câu hỏi, có HTTPS thật, tạo được admin bằng setup key, Cài đặt → Cập nhật thấy bản mới nhất.
@@ -235,7 +235,7 @@ Quyết định chủ dự án: **1 token GitHub** (PAT classic `repo` + `read:p
 
 ## Quyết định đã chốt (2026-10-02)
 1. Giấy phép: **proprietary source-available** — chỉ đơn vị được Nextgency cấp quyền bằng văn bản mới được dùng (`LICENSE`, song ngữ). Không dùng từ "mã nguồn mở" trong UI/README.
-2. GitHub: tài khoản **schhung1822**, repo **nextgency-mcp-ads** → image `ghcr.io/schhung1822/nextgency-mcp-ads`.
+2. GitHub: repo phát hành **`nextgency-vn/ads-mcp`** (tổ chức `nextgency-vn`, riêng tư) → image `ghcr.io/nextgency-vn/ads-mcp`. Repo **`schhung1822/nextgency-mcp-ads`** chỉ là bản sao lưu mã nguồn (không tag, không phát hành) (chốt 2026-12-05).
 3. D1–D5 giữ mặc định như `01-product-spec.md` §9.
 4. shadcn preset **radix-maia** (bo tròn, thoáng); preset dùng bộ icon **Hugeicons** (`@hugeicons/react` + `@hugeicons/core-free-icons`) — giữ nguyên, KHÔNG trộn lucide; font đổi Figtree → **Inter**.
 5. Chủ dự án có TKQC thật để test (giai đoạn 5–6: chỉ thao tác trên object thử nghiệm được chỉ định).

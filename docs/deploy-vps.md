@@ -2,7 +2,7 @@
 
 > Dành cho người vận hành của đơn vị được Nextgency cấp quyền. Làm lần lượt từ trên xuống, mỗi khối lệnh có thể sao chép và chạy nguyên văn (chỉ thay các giá trị ví dụ như `mcp.congty.vn`, `it@congty.vn`, `deploy`).
 >
-> Phiên bản tài liệu: 1.0.0 (cập nhật 2026-10-03, thêm phương án D - Cloudflare Tunnel). Mã nguồn: repo **riêng tư** `schhung1822/nextgency-mcp-ads`. Image dựng sẵn (riêng tư): `ghcr.io/schhung1822/nextgency-mcp-ads:<phiên bản>` và `ghcr.io/schhung1822/nextgency-mcp-ads-updater:<phiên bản>`, bản đầu tiên `1.0.0` (tag git `v1.0.0`).
+> Phiên bản tài liệu: 1.0.0 (cập nhật 2026-10-03, thêm phương án D - Cloudflare Tunnel). Mã nguồn: repo **riêng tư** `nextgency-vn/ads-mcp`. Image dựng sẵn (riêng tư): `ghcr.io/nextgency-vn/ads-mcp:<phiên bản>` và `ghcr.io/nextgency-vn/ads-mcp-updater:<phiên bản>`, bản đầu tiên `1.0.0` (tag git `v1.0.0`).
 
 ## Mục lục
 0. [Cài nhanh bằng script (khuyến nghị)](#0-cài-nhanh-bằng-script-khuyến-nghị)
@@ -27,7 +27,7 @@
 
 ## 0. Cài nhanh bằng script (khuyến nghị)
 
-Script `install-ads-mcp.sh` (nằm trong repo <https://github.com/schhung1822/nextgency-mcp-ads> ở `scripts/install-ads-mcp.sh`; script không chứa bí mật — vẫn cần tài khoản GitHub được Nextgency cấp quyền + token mới cài được) làm tự động các mục 3.4, 3.5, 4, 6, 7 (và 10b.4 với Cloudflare Tunnel) trên **VPS mới** Ubuntu 22.04/24.04 hoặc Debian 12/13 (amd64/arm64), bằng **một lệnh**. Thời gian khoảng 5-15 phút, phần lớn là tải Docker và image. Các mục còn lại của tài liệu này vẫn dùng để hiểu hệ thống, xử lý sự cố và cài tay.
+Script `install-ads-mcp.sh` (nằm trong repo <https://github.com/nextgency-vn/ads-mcp> ở `scripts/install-ads-mcp.sh`; script không chứa bí mật — vẫn cần tài khoản GitHub được Nextgency cấp quyền + token mới cài được) làm tự động các mục 3.4, 3.5, 4, 6, 7 (và 10b.4 với Cloudflare Tunnel) trên **VPS mới** Ubuntu 22.04/24.04 hoặc Debian 12/13 (amd64/arm64), bằng **một lệnh**. Thời gian khoảng 5-15 phút, phần lớn là tải Docker và image. Các mục còn lại của tài liệu này vẫn dùng để hiểu hệ thống, xử lý sự cố và cài tay.
 
 Khách không tự cài được và nhờ Nextgency cài hộ (dùng tài khoản GitHub của Nextgency, khách không cần GitHub): nhân sự Nextgency làm theo [nextgency-cai-dat-ho.md](nextgency-cai-dat-ho.md).
 
@@ -43,7 +43,7 @@ Khách không tự cài được và nhờ Nextgency cài hộ (dùng tài kho�
 ### 0.2 Chạy
 Trên VPS, tải script từ repo rồi chạy (cách `curl` dưới đây chỉ dùng được khi repo **công khai**; repo riêng tư thì chép file như bên dưới). Nên tải về trước để xem nội dung file:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/schhung1822/nextgency-mcp-ads/main/scripts/install-ads-mcp.sh -o install-ads-mcp.sh
+curl -fsSL https://raw.githubusercontent.com/nextgency-vn/ads-mcp/main/scripts/install-ads-mcp.sh -o install-ads-mcp.sh
 sudo bash install-ads-mcp.sh
 ```
 Hoặc chép file lên VPS (trên máy tính của bạn: `scp install-ads-mcp.sh root@IP_VPS:/root/`), rồi trên VPS:
@@ -358,7 +358,7 @@ Từ đây, **mọi lệnh `docker`/`docker compose` chạy bằng user `deploy`
 
 ## 5. Quyền truy cập GitHub (mã nguồn + image riêng tư)
 
-Nextgency thêm **tài khoản GitHub do đơn vị chọn** vào repo `schhung1822/nextgency-mcp-ads` với vai trò *outside collaborator*, quyền **Read**. Từ tài khoản đó tạo **một PAT classic** tích **`repo` + `read:packages`** và dùng cho cả 3 việc (từ 2026-10-09; script cài nhanh ở mục 0 dùng đúng token này):
+Nextgency thêm **tài khoản GitHub do đơn vị chọn** vào repo `nextgency-vn/ads-mcp` với vai trò *outside collaborator*, quyền **Read**. Từ tài khoản đó tạo **một PAT classic** tích **`repo` + `read:packages`** và dùng cho cả 3 việc (từ 2026-10-09; script cài nhanh ở mục 0 dùng đúng token này):
 
 | Dùng cho | Scope cần | Đặt ở đâu |
 |---|---|---|
@@ -402,9 +402,9 @@ Host github-ads-mcp
 EOF
 chmod 600 ~/.ssh/config
 ssh -T github-ads-mcp                                               # sau khi Nextgency báo đã thêm khoá
-git -C /opt/ads-mcp remote set-url origin github-ads-mcp:schhung1822/nextgency-mcp-ads.git
+git -C /opt/ads-mcp remote set-url origin github-ads-mcp:nextgency-vn/ads-mcp.git
 ```
-Lần đầu SSH hỏi xác nhận khoá máy chủ GitHub: so dấu vân tay ED25519 với trang chính thức "GitHub's SSH key fingerprints" (`SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`) rồi gõ `yes`. Kết quả đúng: `Hi schhung1822/nextgency-mcp-ads! You've successfully authenticated, but GitHub does not provide shell access.`
+Lần đầu SSH hỏi xác nhận khoá máy chủ GitHub: so dấu vân tay ED25519 với trang chính thức "GitHub's SSH key fingerprints" (`SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`) rồi gõ `yes`. Kết quả đúng: `Hi nextgency-vn/ads-mcp! You've successfully authenticated, but GitHub does not provide shell access.`
 
 ### 5.4 Đã cài theo hướng dẫn cũ
 - **2 token** (Token A chỉ `read:packages` cho `docker login`, Token B chỉ `repo` cho git + `UPDATE_GITHUB_TOKEN`, theo tài liệu 2026-10-05 đến 2026-10-08): vẫn chạy bình thường, **không bắt buộc đổi**. Muốn gộp về 1 token: tạo token theo 5.1, `docker logout ghcr.io` rồi đăng nhập lại bằng token mới (6.2), thay dòng `UPDATE_GITHUB_TOKEN=` trong `.env`, `docker compose up -d --no-build`, xoá 2 token cũ.
@@ -423,7 +423,7 @@ Lần đầu SSH hỏi xác nhận khoá máy chủ GitHub: so dấu vân tay ED
 ### 6.1 Lấy mã nguồn
 ```bash
 sudo mkdir -p /opt/ads-mcp && sudo chown deploy:deploy /opt/ads-mcp
-git clone https://github.com/schhung1822/nextgency-mcp-ads.git /opt/ads-mcp   # Username = tên GitHub, Password = token GitHub (mục 5)
+git clone https://github.com/nextgency-vn/ads-mcp.git /opt/ads-mcp   # Username = tên GitHub, Password = token GitHub (mục 5)
 cd /opt/ads-mcp
 git log --oneline -1          # xem đang ở commit nào
 mkdir -p backups && chmod 700 backups   # tạo trước để thư mục thuộc deploy (Docker tự tạo sẽ thuộc root)
@@ -1029,8 +1029,8 @@ docker compose logs --tail=50 migrate web
 ### 11.3 Tự kiểm tra chữ ký số của image (tuỳ chọn)
 Updater đã tự làm việc này. Muốn kiểm tra tay (cần [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) bản 3 trở lên và đã `docker login ghcr.io` bằng token mục 5; thay `X.Y.Z` ở cả 2 chỗ):
 ```bash
-cosign verify ghcr.io/schhung1822/nextgency-mcp-ads:X.Y.Z \
-  --certificate-identity https://github.com/schhung1822/nextgency-mcp-ads/.github/workflows/docker.yml@refs/tags/vX.Y.Z \
+cosign verify ghcr.io/nextgency-vn/ads-mcp:X.Y.Z \
+  --certificate-identity https://github.com/nextgency-vn/ads-mcp/.github/workflows/docker.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 Image updater: thay `ads-mcp-simple:` bằng `ads-mcp-simple-updater:`. Kết quả đúng có dòng `The cosign claims were validated` và `The code-signing certificate was verified`.
@@ -1038,7 +1038,7 @@ Image updater: thay `ads-mcp-simple:` bằng `ads-mcp-simple-updater:`. Kết qu
 ### 11.4 Dọn image cũ
 Mỗi phiên bản ~vài trăm MB. Sau khi bản mới chạy ổn vài ngày:
 ```bash
-docker image ls 'ghcr.io/schhung1822/*'
+docker image ls 'ghcr.io/nextgency-vn/*'
 docker image prune -a -f          # xoá image không còn container nào dùng (cần quay về bản cũ thì kéo lại)
 docker system df
 ```
@@ -1193,8 +1193,8 @@ Quy tắc dự án: **build Docker image ở máy local thành công và chạy 
 2. Sửa `package.json#version` = `X.Y.Z`, commit `chore(release): vX.Y.Z`.
 3. Build local đúng target phát hành **chỉ để chạy thử** (image này không có chữ ký, **không bao giờ** `docker push` image/tag phát hành bằng tay: updater của khách sẽ từ chối):
    ```bash
-   docker build --build-arg APP_BUILD_VERSION=X.Y.Z -t ghcr.io/schhung1822/nextgency-mcp-ads:X.Y.Z .
-   docker build --target updater --build-arg APP_BUILD_VERSION=X.Y.Z -t ghcr.io/schhung1822/nextgency-mcp-ads-updater:X.Y.Z .
+   docker build --build-arg APP_BUILD_VERSION=X.Y.Z -t ghcr.io/nextgency-vn/ads-mcp:X.Y.Z .
+   docker build --target updater --build-arg APP_BUILD_VERSION=X.Y.Z -t ghcr.io/nextgency-vn/ads-mcp-updater:X.Y.Z .
    ```
    (hoặc `APP_BUILD_VERSION=X.Y.Z APP_VERSION=X.Y.Z docker compose -f docker-compose.yml -f docker-compose.build.yml build`)
 4. Smoke test stack production local với chính image đó: `APP_VERSION=X.Y.Z docker compose up -d --no-build`, `migrate` exit 0, `web` healthy, đăng nhập, gọi thử 1 tool MCP.
@@ -1202,12 +1202,12 @@ Quy tắc dự án: **build Docker image ở máy local thành công và chạy 
 5b. **Thử ký + xác minh bằng tag rc trước** (bắt buộc khi workflow ký/updater thay đổi, nên làm mỗi lần): đặt `package.json#version` = `X.Y.Z-rc.1`, commit lên `main`, `git tag vX.Y.Z-rc.1 && git push origin main vX.Y.Z-rc.1`. CI build + ký 2 image `X.Y.Z-rc.1` (không tạo Release). Rồi xác minh bằng cosign **trong image updater vừa build** (đúng bản cosign khách sẽ chạy):
    ```bash
    # digest index (multi-arch) của 2 image rc, rồi xác minh bằng chính cosign trong image updater rc
-   W=$(docker buildx imagetools inspect ghcr.io/schhung1822/nextgency-mcp-ads:X.Y.Z-rc.1 --format '{{.Manifest.Digest}}')
-   U=$(docker buildx imagetools inspect ghcr.io/schhung1822/nextgency-mcp-ads-updater:X.Y.Z-rc.1 --format '{{.Manifest.Digest}}')
-   for ref in "ghcr.io/schhung1822/nextgency-mcp-ads@$W" "ghcr.io/schhung1822/nextgency-mcp-ads-updater@$U"; do
+   W=$(docker buildx imagetools inspect ghcr.io/nextgency-vn/ads-mcp:X.Y.Z-rc.1 --format '{{.Manifest.Digest}}')
+   U=$(docker buildx imagetools inspect ghcr.io/nextgency-vn/ads-mcp-updater:X.Y.Z-rc.1 --format '{{.Manifest.Digest}}')
+   for ref in "ghcr.io/nextgency-vn/ads-mcp@$W" "ghcr.io/nextgency-vn/ads-mcp-updater@$U"; do
      docker run --rm -v "$HOME/.docker:/root/.docker:ro" -e TUF_ROOT=/tmp/sigstore-tuf --entrypoint cosign \
-       ghcr.io/schhung1822/nextgency-mcp-ads-updater:X.Y.Z-rc.1 verify \
-       --certificate-identity https://github.com/schhung1822/nextgency-mcp-ads/.github/workflows/docker.yml@refs/tags/vX.Y.Z-rc.1 \
+       ghcr.io/nextgency-vn/ads-mcp-updater:X.Y.Z-rc.1 verify \
+       --certificate-identity https://github.com/nextgency-vn/ads-mcp/.github/workflows/docker.yml@refs/tags/vX.Y.Z-rc.1 \
        --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" || echo "KHÔNG ĐẠT: $ref"
    done
    ```

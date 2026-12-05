@@ -291,7 +291,7 @@ Dòng cuối phải in ra `passwordauthentication no` và `permitrootlogin no`. 
 
 ```bash
 sudo mkdir -p /opt/ads-mcp && sudo chown deploy: /opt/ads-mcp
-git clone https://github.com/schhung1822/nextgency-mcp-ads.git /opt/ads-mcp
+git clone https://github.com/nextgency-vn/ads-mcp.git /opt/ads-mcp
 ```
 
 - Có thể được hỏi mật khẩu của `deploy` (do lệnh `sudo`): nhập mật khẩu đã đặt ở bước 3.1.

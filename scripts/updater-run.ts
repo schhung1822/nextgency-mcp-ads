@@ -35,7 +35,7 @@ import type { Store, UpdateRequest } from "./updater-store"
 export interface UpdaterConfig {
   /** Absolute project path ON THE HOST; the container mounts it at the SAME path (compose resolves bind mounts on the host). */
   projectDir: string
-  /** image repository without tag, e.g. ghcr.io/schhung1822/nextgency-mcp-ads */
+  /** image repository without tag, e.g. ghcr.io/nextgency-vn/ads-mcp */
   image: string
   composeProject: string
   dbService: string

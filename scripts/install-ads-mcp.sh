@@ -22,9 +22,9 @@
 set -Eeuo pipefail
 
 INSTALLER_VERSION="1.0.0"
-REPO="schhung1822/nextgency-mcp-ads"
-# public repository that publishes this installer (and the ads-mcp helper) - https://github.com/schhung1822/nextgency-mcp-ads
-INSTALL_REPO_RAW="https://raw.githubusercontent.com/schhung1822/nextgency-mcp-ads/main/scripts"
+REPO="nextgency-vn/ads-mcp"
+# public repository that publishes this installer (and the ads-mcp helper) - https://github.com/nextgency-vn/ads-mcp
+INSTALL_REPO_RAW="https://raw.githubusercontent.com/nextgency-vn/ads-mcp/main/scripts"
 REPO_URL="https://github.com/${REPO}.git"
 MIN_VERSION="1.0.2" # first release whose gen-secrets.sh accepts --app-version
 LOG="/var/log/ads-mcp-install.log"
@@ -978,7 +978,7 @@ fetch_source() {
   if [[ -d "$DIR/.git" ]]; then
     local origin
     origin=$(git -C "$DIR" config --get remote.origin.url || true)
-    [[ "${origin,,}" == *"schhung1822/nextgency-mcp-ads"* ]] || die "$DIR đã là một repo git khác ($origin). Dùng --dir để chọn thư mục khác."
+    [[ "${origin,,}" == *"nextgency-vn/ads-mcp"* ]] || die "$DIR đã là một repo git khác ($origin). Dùng --dir để chọn thư mục khác."
     info "Thư mục $DIR đã có mã nguồn (lần cài trước dừng giữa chừng): lấy đúng tag v$APP_VER."
     run "git fetch tag" git_auth -C "$DIR" fetch -q --depth 1 origin "refs/tags/v$APP_VER:refs/tags/v$APP_VER" || die "Không tải được tag v$APP_VER (xem $LOG)."
     run "git checkout tag" git -C "$DIR" -c advice.detachedHead=false checkout -q --force "v$APP_VER" || die "Không chuyển được sang v$APP_VER (xem $LOG)."

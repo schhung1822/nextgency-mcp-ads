@@ -22,12 +22,12 @@ export const MAX_LOG_BYTES = 64 * 1024
 export const STALE_RUNNING_MINUTES = 30
 /** a pending request older than this is never started (an updater that comes back after days must not run an old click) */
 export const STALE_PENDING_MINUTES = 10
-export const DEFAULT_IMAGE = "ghcr.io/schhung1822/nextgency-mcp-ads"
+export const DEFAULT_IMAGE = "ghcr.io/nextgency-vn/ads-mcp"
 
 // ---------------------------------------------------------------------------------------------
 // Image signature (cosign keyless, signed by the docker.yml workflow of the release tag)
 // ---------------------------------------------------------------------------------------------
-export const SIGNER_REPO = "schhung1822/nextgency-mcp-ads"
+export const SIGNER_REPO = "nextgency-vn/ads-mcp"
 export const SIGNER_OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 /** .env switch to skip signature verification ("0" = off, not recommended) */
 export const VERIFY_SIGNATURE_ENV = "UPDATER_VERIFY_SIGNATURE"
@@ -119,7 +119,7 @@ export function checkTargetVersion(target: unknown, known: Array<string | null |
   return { ok: true }
 }
 
-/** Container image repository, e.g. ghcr.io/schhung1822/nextgency-mcp-ads (no tag, no digest). */
+/** Container image repository, e.g. ghcr.io/nextgency-vn/ads-mcp (no tag, no digest). */
 export function isValidImageName(s: unknown): s is string {
   return (
     typeof s === "string" &&

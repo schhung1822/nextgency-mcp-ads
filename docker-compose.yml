@@ -71,7 +71,7 @@ x-app: &app
   <<: *hardening
   # APP_IMAGE: chỉ đổi khi dùng bản fork (updater đọc cùng biến này). APP_VERSION (vd 1.0.2, không có "v"):
   # gen-env ghi phiên bản lúc cài, updater tự ghi khi cập nhật. Bắt buộc (không còn tag latest).
-  image: ${APP_IMAGE:-ghcr.io/schhung1822/nextgency-mcp-ads}:${APP_VERSION:?Thiếu APP_VERSION trong .env (vd APP_VERSION=1.0.2, không có chữ v) - xem docs/deploy-vps.md mục 11}
+  image: ${APP_IMAGE:-ghcr.io/nextgency-vn/ads-mcp}:${APP_VERSION:?Thiếu APP_VERSION trong .env (vd APP_VERSION=1.0.2, không có chữ v) - xem docs/deploy-vps.md mục 11}
   restart: unless-stopped
   init: true
   tmpfs: ["/tmp:size=64m"]
@@ -178,13 +178,13 @@ services:
   # Sigstore. Bỏ qua (không khuyến nghị): UPDATER_VERIFY_SIGNATURE=0 trong .env.
   updater:
     profiles: ["updater"]
-    image: ${APP_IMAGE:-ghcr.io/schhung1822/nextgency-mcp-ads}-updater:${APP_VERSION:?Thiếu APP_VERSION trong .env (vd APP_VERSION=1.0.2, không có chữ v) - xem docs/deploy-vps.md mục 11}
+    image: ${APP_IMAGE:-ghcr.io/nextgency-vn/ads-mcp}-updater:${APP_VERSION:?Thiếu APP_VERSION trong .env (vd APP_VERSION=1.0.2, không có chữ v) - xem docs/deploy-vps.md mục 11}
     restart: unless-stopped
     init: true
     stop_grace_period: 30s
     environment:
       HOST_PROJECT_DIR: "${HOST_PROJECT_DIR:-${PWD}}"
-      APP_IMAGE: "${APP_IMAGE:-ghcr.io/schhung1822/nextgency-mcp-ads}"
+      APP_IMAGE: "${APP_IMAGE:-ghcr.io/nextgency-vn/ads-mcp}"
       DOCKER_CONFIG: /root/.docker
       # host path of the docker login used below - only to name it in error messages
       UPDATER_DOCKER_CONFIG_HOST: "${UPDATER_DOCKER_CONFIG:-/root/.docker}"

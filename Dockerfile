@@ -51,7 +51,7 @@ RUN pnpm build \
 # KHÔNG cần pg_dump (sao lưu chạy trong container db qua `docker compose exec`). Gỡ npm/yarn/corepack (không dùng).
 FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS updater
 LABEL org.opencontainers.image.title="Ads MCP by: Nextgency - updater" \
-      org.opencontainers.image.source="https://github.com/schhung1822/nextgency-mcp-ads" \
+      org.opencontainers.image.source="https://github.com/nextgency-vn/ads-mcp" \
       org.opencontainers.image.vendor="Nextgency" \
       org.opencontainers.image.licenses="LicenseRef-Nextgency-Proprietary"
 # cosign phải là v3 (cùng đời với cosign v3.0.6 ký trong CI: định dạng bundle mới, chữ ký lưu kiểu OCI referrer).
@@ -72,7 +72,7 @@ CMD ["node", "/app/dist/updater.mjs"]
 # không sửa được mã); chỗ ghi được duy nhất là /app/.next/cache (compose mới còn đặt rootfs read-only + tmpfs).
 FROM node:24-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS runner
 LABEL org.opencontainers.image.title="Ads MCP by: Nextgency" \
-      org.opencontainers.image.source="https://github.com/schhung1822/nextgency-mcp-ads" \
+      org.opencontainers.image.source="https://github.com/nextgency-vn/ads-mcp" \
       org.opencontainers.image.vendor="Nextgency" \
       org.opencontainers.image.licenses="LicenseRef-Nextgency-Proprietary"
 WORKDIR /app
