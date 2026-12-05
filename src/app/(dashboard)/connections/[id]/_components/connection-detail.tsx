@@ -56,6 +56,7 @@ import {
 } from "@/server/actions/connections"
 
 import { WarningsAlert } from "../../_components/token-summary"
+import { BulkToggleButtons, chunk } from "./bulk-toggle"
 import { PagesCard } from "./pages-card"
 import { RenameDialog } from "./rename-dialog"
 import { ReplaceCredentialsDialog } from "./replace-credentials-dialog"
@@ -494,31 +495,50 @@ function AccountsCard({
   const [accounts, setAccounts] = React.useState(detail.accounts)
   const [pending, setPending] = React.useState<Set<string>>(new Set())
 
-  const toggle = React.useCallback(
-    async (a: AdAccountDto, enabled: boolean) => {
-      setPending((p) => new Set(p).add(a.id))
+  // one row (switch) or many (bulk bar): optimistic, reverted for the rows the server did not apply
+  const apply = React.useCallback(
+    async (targets: AdAccountDto[], enabled: boolean) => {
+      const ids = targets.map((x) => x.id)
+      const idSet = new Set(ids)
+      setPending((s) => new Set([...s, ...ids]))
       setAccounts((list) =>
-        list.map((x) => (x.id === a.id ? { ...x, isEnabled: enabled } : x))
+        list.map((x) => (idSet.has(x.id) ? { ...x, isEnabled: enabled } : x))
       )
-      const res = await toggleAdAccountsAction({
-        connectionId: detail.id,
-        changes: [{ adAccountId: a.id, enabled }],
-      })
-      setPending((p) => {
-        const n = new Set(p)
-        n.delete(a.id)
+      let error: string | null = null
+      const failed = new Set<string>()
+      for (const part of chunk(ids)) {
+        const res: Awaited<ReturnType<typeof toggleAdAccountsAction>> | null = error
+          ? null
+          : await toggleAdAccountsAction({
+              connectionId: detail.id,
+              changes: part.map((id) => ({ adAccountId: id, enabled })),
+            })
+        if (res && res.ok) continue
+        if (res && !res.ok) error = res.error
+        part.forEach((id) => failed.add(id))
+      }
+      setPending((s) => {
+        const n = new Set(s)
+        ids.forEach((id) => n.delete(id))
         return n
       })
-      if (!res.ok) {
+      if (error) {
         setAccounts((list) =>
-          list.map((x) => (x.id === a.id ? { ...x, isEnabled: !enabled } : x))
+          list.map((x) => (failed.has(x.id) ? { ...x, isEnabled: !enabled } : x))
         )
-        toast.error(res.error)
-        return
+        toast.error(error)
+        return false
       }
-      toast.success(m.detail.accountToggled(enabled))
+      toast.success(
+        ids.length === 1 ? m.detail.accountToggled(enabled) : m.detail.accountsBulkToggled(ids.length, enabled)
+      )
+      return true
     },
     [detail.id]
+  )
+  const toggle = React.useCallback(
+    (a: AdAccountDto, enabled: boolean) => apply([a], enabled),
+    [apply]
   )
 
   const columns = React.useMemo(
@@ -625,6 +645,14 @@ function AccountsCard({
           getRowId={(r) => r.id}
           defaultSorting={[{ id: "name", desc: false }]}
           pageSize={20}
+          enableRowSelection
+          bulkActions={(rows, clear) => (
+            <BulkToggleButtons
+              rows={rows}
+              clearSelection={clear}
+              onApply={apply}
+            />
+          )}
           renderMobileCard={(r) => (
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 flex-col gap-1">

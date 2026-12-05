@@ -4,7 +4,7 @@
 import { z } from "zod"
 import { CONVERSATION_FOLDERS, listMetaConversations } from "../../../providers/meta/pages"
 import { decodeCursor, encodeCursor, type CursorBinding } from "../../cursor"
-import { invalid } from "../../errors"
+import { invalid, denied } from "../../errors"
 import { assertPageGrant } from "../../grant"
 import { jsonLength, MAX_STRUCTURED_CHARS, READ_ANNOTATIONS, registerToolSpec, type ToolContext } from "../../tool"
 import { MESSAGES_DATA_NOTE, messagesCapabilityWarning, pageContext, pageIdSchema, pageRef } from "./shared"
@@ -75,6 +75,10 @@ export function register(server: Parameters<typeof registerToolSpec>[0], tctx: T
     output,
     logResponse: conversationsLogResponse,
     async handler(args, env) {
+      // defence in depth: the admin-only switch is re-checked here, not only when the tool is registered
+      if (env.grant.settings.metaPageMessages !== true) {
+        throw denied("permission_denied", "MCP này chưa được quản trị viên cho phép đọc tin nhắn Messenger của Trang.")
+      }
       const page = assertPageGrant(env.grant, args.page_id)
       env.log.setTarget({ platform: "meta", objectIds: [page.externalId] })
       const { cursor: _c, ...query } = args

@@ -360,7 +360,24 @@ export interface MutationOptions {
    * ads_update_budget: the MCP's % change limit + 24 h cumulative rule, checked by the ADAPTER against the budget it
    * reads itself (TikTok GMV Max: /campaign/gmv_max/info/ budget). Throws a Vietnamese McpToolError when violated.
    */
-  budgetChangeGuard?: (q: { current: number; next: number; currency: string }) => Promise<void>
+  budgetChangeGuard?: (q: {
+    current: number
+    next: number
+    currency: string
+    /** default "daily" */
+    type?: "daily" | "lifetime"
+    /**
+     * A budget shared by several objects (Google shared budget): the 24 h cumulative rule also counts changes made
+     * through the OTHER objects that use it (call logs carry this key in object_ids - MutationResult.logObjectIds).
+     */
+    sharedKey?: string
+  }) => Promise<void>
+  /**
+   * The MCP bid cap (+ money caps required), checked by the ADAPTER on a bid it can only know after merging the stored
+   * values (OpenAI Ads: max_bid × largest audience multiplier). Throws a Vietnamese McpToolError when violated. Set by
+   * mcp-core on every write (writeOptions); adapters skip the check when absent (direct use / tests).
+   */
+  bidCapGuard?: (q: { amount: number; currency: string; field: string }) => void
   /**
    * EXECUTION only, set by mcp-core: SSRF-guarded download (https only, size-capped, image magic bytes checked) of an
    * image URL returned BY THE PLATFORM (Meta video thumbnail = signed fbcdn URL). Adapters never fetch such a URL
@@ -464,6 +481,8 @@ export interface MutationResult {
   effectiveAt?: string | null
   /** ids of objects created (create tools) */
   createdIds?: string[]
+  /** extra ids recorded in mcp_call_logs.object_ids (e.g. "google_budget:<id>" of a shared budget - audit 2026-11-26) */
+  logObjectIds?: string[]
 }
 
 export type TargetStatus = "active" | "paused"

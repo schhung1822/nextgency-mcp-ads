@@ -1,6 +1,6 @@
 // Business / permission errors raised inside tool handlers, and their mapping to tool results
 // ({ isError: true, structuredContent: { code, message (VI), platform_error, hint } }).
-import { redactString } from "../audit/redact"
+import { redact, redactString } from "../audit/redact"
 import { safeErrorForLog } from "../audit/safe-error"
 import { isProviderError } from "../providers/errors"
 import type { Platform } from "../providers/types"
@@ -121,7 +121,7 @@ export function mapToolError(e: unknown): MappedError {
         // write_rate_limited / write_cooldown: nothing ran, the same call can be retried after the wait
         retryable: e.retryAfterSec !== undefined,
         ...(e.retryAfterSec !== undefined ? { retry_after_seconds: e.retryAfterSec } : {}),
-        ...(e.details ? { details: e.details } : {}),
+        ...(e.details ? { details: redact(e.details) } : {}),
       },
       logStatus: e.logStatus,
       logMessage: e.messageVi,

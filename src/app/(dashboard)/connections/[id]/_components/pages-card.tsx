@@ -29,6 +29,7 @@ import type { ConnectionDetail, MetaPageDto } from "@/lib/schemas/connections"
 import { toggleMetaPagesAction } from "@/server/actions/connections"
 
 import { WarningsAlert } from "../../_components/token-summary"
+import { BulkToggleButtons, chunk } from "./bulk-toggle"
 
 const t = m.pages
 const col = createDataTableColumnHelper<MetaPageDto>()
@@ -152,31 +153,50 @@ export function PagesCard({
     ? PAGE_READ_SCOPES.filter((s) => !detail.scopes!.includes(s))
     : []
 
-  const toggle = React.useCallback(
-    async (p: MetaPageDto, enabled: boolean) => {
-      setPending((s) => new Set(s).add(p.id))
+  // one row (switch) or many (bulk bar): optimistic, reverted for the rows the server did not apply
+  const apply = React.useCallback(
+    async (targets: MetaPageDto[], enabled: boolean) => {
+      const ids = targets.map((x) => x.id)
+      const idSet = new Set(ids)
+      setPending((s) => new Set([...s, ...ids]))
       setPages((list) =>
-        list.map((x) => (x.id === p.id ? { ...x, isEnabled: enabled } : x))
+        list.map((x) => (idSet.has(x.id) ? { ...x, isEnabled: enabled } : x))
       )
-      const res = await toggleMetaPagesAction({
-        connectionId: detail.id,
-        changes: [{ pageId: p.id, enabled }],
-      })
+      let error: string | null = null
+      const failed = new Set<string>()
+      for (const part of chunk(ids)) {
+        const res: Awaited<ReturnType<typeof toggleMetaPagesAction>> | null = error
+          ? null
+          : await toggleMetaPagesAction({
+              connectionId: detail.id,
+              changes: part.map((id) => ({ pageId: id, enabled })),
+            })
+        if (res && res.ok) continue
+        if (res && !res.ok) error = res.error
+        part.forEach((id) => failed.add(id))
+      }
       setPending((s) => {
         const n = new Set(s)
-        n.delete(p.id)
+        ids.forEach((id) => n.delete(id))
         return n
       })
-      if (!res.ok) {
+      if (error) {
         setPages((list) =>
-          list.map((x) => (x.id === p.id ? { ...x, isEnabled: !enabled } : x))
+          list.map((x) => (failed.has(x.id) ? { ...x, isEnabled: !enabled } : x))
         )
-        toast.error(res.error)
-        return
+        toast.error(error)
+        return false
       }
-      toast.success(t.toggled(enabled))
+      toast.success(
+        ids.length === 1 ? t.toggled(enabled) : t.bulkToggled(ids.length, enabled)
+      )
+      return true
     },
     [detail.id]
+  )
+  const toggle = React.useCallback(
+    (p: MetaPageDto, enabled: boolean) => apply([p], enabled),
+    [apply]
   )
 
   const columns = React.useMemo(
@@ -297,6 +317,14 @@ export function PagesCard({
             getRowId={(r) => r.id}
             defaultSorting={[{ id: "name", desc: false }]}
             pageSize={20}
+            enableRowSelection
+            bulkActions={(rows, clear) => (
+              <BulkToggleButtons
+                rows={rows}
+                clearSelection={clear}
+                onApply={apply}
+              />
+            )}
             renderMobileCard={(r) => (
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-1.5">

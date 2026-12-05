@@ -261,6 +261,18 @@ export function DataTable<TData extends RowData>({
     pageIndex: 0,
     pageSize: pageSize ?? 10,
   })
+  // Back to page 1 only when the SET of rows changes (rows added / removed / filtered) or the sort
+  // changes - not when a row's values change (e.g. a switch toggled on page 2), so the user stays put.
+  const rowIdsKey =
+    !server && pageSize
+      ? data.map((r, i) => getRowId(r, i)).join("\u0000")
+      : ""
+  const [prevRowIdsKey, setPrevRowIdsKey] = React.useState(rowIdsKey)
+  if (prevRowIdsKey !== rowIdsKey) {
+    setPrevRowIdsKey(rowIdsKey)
+    if (pagination.pageIndex !== 0)
+      setPagination((p) => ({ ...p, pageIndex: 0 }))
+  }
 
   const allColumns = React.useMemo<DataTableColumnDef<TData>[]>(() => {
     if (!enableRowSelection) return columns
@@ -312,7 +324,10 @@ export function DataTable<TData extends RowData>({
       pagination,
       columnVisibility: columnVisibility ?? {},
     },
-    onSortingChange: setSorting,
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(updater)
+      setPagination((p) => (p.pageIndex === 0 ? p : { ...p, pageIndex: 0 }))
+    },
     onRowSelectionChange: setRowSelection,
     onPaginationChange: setPagination,
     enableRowSelection: selectionFn,
@@ -320,7 +335,8 @@ export function DataTable<TData extends RowData>({
     manualSorting: server,
     // no pageSize in client mode = show every row
     manualPagination: server || !pageSize,
-    autoResetPageIndex: true,
+    // handled above (row set / sort changes only)
+    autoResetPageIndex: false,
   })
 
   const rows = table.getRowModel().rows
@@ -329,6 +345,12 @@ export function DataTable<TData extends RowData>({
     ? table.getSelectedRowModel().rows.map((r) => r.original)
     : []
   const clearSelection = () => table.resetRowSelection(true)
+  // selection keeps rows of other pages; offer "select all N" when only part of the list is picked
+  const selectableCount = !enableRowSelection
+    ? 0
+    : typeof enableRowSelection === "function"
+      ? data.filter(enableRowSelection).length
+      : data.length
   const showSkeleton = loading && data.length === 0
   const isEmpty = !loading && rows.length === 0
 
@@ -672,6 +694,15 @@ export function DataTable<TData extends RowData>({
           >
             {common.table.selected(selectedRows.length)}
           </span>
+          {selectedRows.length < selectableCount && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => table.toggleAllRowsSelected(true)}
+            >
+              {common.table.selectAllRows(selectableCount)}
+            </Button>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {bulkActions(selectedRows, clearSelection)}
           </div>

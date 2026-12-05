@@ -139,6 +139,7 @@ export const common = {
     previous: "Trang trước",
     nextPage: "Trang sau",
     selected: (n: number) => `Đã chọn ${n} dòng`,
+    selectAllRows: (n: number) => `Chọn cả ${n} dòng`,
     clearSelection: "Bỏ chọn",
     sortAsc: "Sắp xếp tăng dần",
     sortDesc: "Sắp xếp giảm dần",

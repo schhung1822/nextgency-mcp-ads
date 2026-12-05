@@ -259,6 +259,12 @@ export async function updateBudget(ctx: GCtx, u: BudgetUpdate, opts: MutationOpt
   }
   const amountField = isLifetime ? "totalAmountMicros" : "amountMicros"
   const before = fromMicros(str(row, isLifetime ? "campaign_budget.total_amount_micros" : "campaign_budget.amount_micros"))
+  // shared budget (audit 2026-11-26): the MCP's 24 h cumulative % rule must count changes made through the OTHER
+  // campaigns of this budget too - mcp-core keys the history on the budget (logObjectIds) and checks it here
+  const sharedKey = shared ? `google_budget:${assertId(budgetId)}` : undefined
+  if (sharedKey && before !== null && opts.budgetChangeGuard) {
+    await opts.budgetChangeGuard({ current: before, next: u.amount, currency, type: isLifetime ? "lifetime" : "daily", sharedKey })
+  }
   const op = buildUpdate(`customers/${cid}/campaignBudgets/${budgetId}`, { [amountField]: micros })
   await client.mutate(cid, "campaignBudgets", [op], { validateOnly: !!opts.dryRun })
   return {
@@ -275,6 +281,7 @@ export async function updateBudget(ctx: GCtx, u: BudgetUpdate, opts: MutationOpt
     ],
     warnings,
     effectiveAt: null,
+    ...(sharedKey ? { logObjectIds: [sharedKey] } : {}),
   }
 }
 

@@ -40,8 +40,15 @@ export async function GET(req: Request): Promise<Response> {
   const jar = await cookies()
   const name = tiktokSocialStateCookieName()
   const blob = jar.get(name)?.value
-  // the state cookie is single-use, whatever happens next
-  jar.delete(name)
+  // the state cookie is single-use, whatever happens next; expired with the SAME attributes it was set with (a
+  // __Host- cookie deleted without Secure + Path=/ is ignored by the browser)
+  jar.set(name, "", {
+    httpOnly: true,
+    secure: appBaseUrl().startsWith("https://"),
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  })
   try {
     const session = await requireUserForAction()
     if (!parsed.success) return back({ status: "error", reason: "state" })

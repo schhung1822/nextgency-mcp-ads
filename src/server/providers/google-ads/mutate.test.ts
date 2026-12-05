@@ -160,6 +160,35 @@ describe("updateBudget", () => {
     expect(res.changes[0]).toMatchObject({ field: "daily_budget", before: 500_000, after: 750_000 })
   })
 
+  it("shared budget: the MCP 24 h guard is called with the budget key and the call log gets it (audit 2026-11-26)", async () => {
+    const m = mockFetch()
+    m.on(searchMatching(/WHERE campaign.id = 10/), { body: { results: [budgetRow()] } })
+    m.on(searchMatching(/campaign_budget.id = 77/), { body: { results: [{ campaign: { id: "10", name: "Search VN" } }] } })
+    m.on((c) => c.url.endsWith("campaignBudgets:mutate"), { body: { results: [{}] } })
+    const seen: unknown[] = []
+    const res = await updateBudget(
+      providerCtx(saCredentials()),
+      { level: "campaign", id: "10", type: "daily", amount: 750_000 },
+      { budgetChangeGuard: async (q) => void seen.push(q) }
+    )
+    expect(seen).toEqual([{ current: 500_000, next: 750_000, currency: "VND", type: "daily", sharedKey: "google_budget:77" }])
+    expect(res.logObjectIds).toEqual(["google_budget:77"])
+  })
+
+  it("shared budget: a refusal of the MCP guard stops the write", async () => {
+    const m = mockFetch()
+    m.on(searchMatching(/WHERE campaign.id = 10/), { body: { results: [budgetRow()] } })
+    m.on(searchMatching(/campaign_budget.id = 77/), { body: { results: [{ campaign: { id: "10", name: "Search VN" } }] } })
+    m.on((c) => c.url.endsWith("campaignBudgets:mutate"), { body: { results: [{}] } })
+    const refuse = async () => {
+      throw new Error("budget_cumulative_change_too_large")
+    }
+    await expect(
+      updateBudget(providerCtx(saCredentials()), { level: "campaign", id: "10", type: "daily", amount: 900_000 }, { budgetChangeGuard: refuse })
+    ).rejects.toThrow("budget_cumulative_change_too_large")
+    expect(mutateCalls(m, "campaignBudgets")).toHaveLength(0)
+  })
+
   it("uses total_amount_micros for CUSTOM_PERIOD budgets and refuses a period change", async () => {
     const m = mockFetch()
     m.on(searchMatching(/WHERE campaign\.id = 10/), {

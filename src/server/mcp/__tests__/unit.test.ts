@@ -408,6 +408,17 @@ describe("tool error mapping (text returned to the AI)", () => {
     }
   })
 
+  it("redacts McpToolError details too (upstream text inside details.platform_error - audit 2026-11-26)", () => {
+    const m = mapToolError(
+      new McpToolError({ code: "tiktok_upstream", messageVi: "Lỗi từ TikTok.", details: { platform_error: { code: 40001, message: `bad token ${secrets}` } } })
+    )
+    const out = JSON.stringify(m.payload.details)
+    expect(out).not.toMatch(/EAAa{20}/)
+    expect(out).not.toMatch(/sk-proj-b{20}/)
+    expect(out).not.toContain("SECRETVALUE123")
+    expect(out).toContain("40001")
+  })
+
   it("caps the message at 1000 characters and the hint at 500; a missing hint falls back to the default", () => {
     const m = mapToolError(providerError("x".repeat(5_000), "y".repeat(2_000)))
     expect(m.payload.message).toHaveLength(1000)

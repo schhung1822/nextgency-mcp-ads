@@ -23,7 +23,7 @@ import {
   type StartedSpendEntry,
 } from "../providers/types"
 import { denied } from "./errors"
-import { checkDailyCap } from "./guardrails"
+import { checkBidCap, checkDailyCap, requireMoneyCaps } from "./guardrails"
 import {
   mergeStartedHistory,
   startedLedgerKey,
@@ -231,6 +231,7 @@ export function writeOptions(
   | "fieldHistory"
   | "startedSpend24h"
   | "startedSpendLedger"
+  | "bidCapGuard"
 > {
   const key = startedLedgerKey(grant.mcpId, account)
   return {
@@ -255,5 +256,10 @@ export function writeOptions(
       )
     },
     startedSpendLedger: startedSpendLedger(key),
+    // effective bids the adapter resolves itself (OpenAI max_bid × audience multiplier - audit 2026-11-26)
+    bidCapGuard: (q) => {
+      requireMoneyCaps(grant.settings, q.currency, "đặt giá thầu")
+      checkBidCap(grant.settings, q.amount, q.currency, `Giá thầu thực tế (${q.field})`)
+    },
   }
 }

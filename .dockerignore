@@ -22,10 +22,13 @@ CLAUDE.md
 CLAUDE.local.md
 AGENTS.md
 agent-ads-mcp
+video
+debug
 
 # secret & dữ liệu runtime — TUYỆT ĐỐI không vào image
 .env
 .env.*
+*.env
 *.pem
 backups
 

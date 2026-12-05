@@ -220,6 +220,12 @@ export const connections = {
     toggleAccount: (name: string) => `Cho phép dùng ${name} trong MCP`,
     accountToggled: (enabled: boolean) =>
       enabled ? "Đã bật tài khoản." : "Đã tắt tài khoản.",
+    accountsBulkToggled: (n: number, enabled: boolean) =>
+      enabled ? `Đã bật ${n} tài khoản.` : `Đã tắt ${n} tài khoản.`,
+    bulkEnable: "Bật",
+    bulkDisable: "Tắt",
+    bulkNoChange: (enabled: boolean) =>
+      enabled ? "Các mục đã chọn đều đang bật." : "Các mục đã chọn đều đang tắt.",
     noAccounts:
       'Chưa có tài khoản quảng cáo nào. Bấm "Đồng bộ tài khoản" để tải lại.',
     usedBy: "MCP đang dùng kết nối này",
@@ -253,6 +259,8 @@ export const connections = {
       "Lần đồng bộ gần nhất không thấy Trang này (via mất quyền hoặc Trang bị gỡ khỏi BM). MCP sẽ không dùng Trang này.",
     toggle: (name: string) => `Cho phép dùng Trang ${name} trong MCP`,
     toggled: (enabled: boolean) => (enabled ? "Đã bật Trang." : "Đã tắt Trang."),
+    bulkToggled: (n: number, enabled: boolean) =>
+      enabled ? `Đã bật ${n} Trang.` : `Đã tắt ${n} Trang.`,
     lastSync: "Đồng bộ Trang lúc",
     neverSynced:
       'Chưa đồng bộ Trang. Bấm "Đồng bộ tài khoản" để tải danh sách Trang (cần token có quyền pages_show_list).',

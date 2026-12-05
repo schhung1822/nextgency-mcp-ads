@@ -296,15 +296,17 @@ export function toBudget(o: Raw, level: "campaign" | "ad_group", currency: strin
 
 /** Value sent to TikTok budget fields: major units, rounded to the currency precision (no float noise). */
 export function apiMoney(amount: number, currency: string): number {
-  if (!Number.isFinite(amount) || amount <= 0) {
+  // checked after rounding: an amount that rounds to 0 in the currency precision (0.4 VND) is refused, never sent
+  const rounded = Number.isFinite(amount) ? (roundMoney(amount, currency) as number) : NaN
+  if (!Number.isFinite(amount) || amount <= 0 || !(rounded > 0)) {
     throw new ProviderError({
       platform: "tiktok",
       code: "invalid_request",
       message: `Invalid amount ${amount}`,
-      userMessageVi: "Số tiền phải lớn hơn 0.",
+      userMessageVi: "Số tiền phải lớn hơn 0 (sau khi làm tròn theo tiền tệ của tài khoản).",
     })
   }
-  return roundMoney(amount, currency) as number
+  return rounded
 }
 
 // ---------------------------------------------------------------------------

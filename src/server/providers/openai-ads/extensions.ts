@@ -4,6 +4,7 @@
 import { z } from "zod"
 import { isProviderError, ProviderError } from "../errors"
 import { fromMicros } from "../money"
+import { guardEffectiveBid } from "./bid-cap"
 import type { ExtensionMoneyItem, FieldChange, MutationOptions, MutationResult, ProviderContext, ProviderExtension } from "../types"
 import { createIdempotencyKey, listAll, oaRequest, PLATFORM } from "./client"
 import { getConversions, type ConversionsResult } from "./conversions"
@@ -331,6 +332,7 @@ async function runCreateAdGroup(ctx: Ctx, input: CreateAdGroupInput, opts: Mutat
   const campaign = await fetchRaw<RawCampaign>(ctx, "campaign", input.campaign_id)
   if (campaign.status === "archived") throw invalid("Campaign archived", "Campaign đã lưu trữ - không thể thêm ad group.")
   const { config, warnings } = resolveBidding(campaign, input.bidding, undefined, ctx.account.currency)
+  guardEffectiveBid(opts, undefined, config, ctx.account.currency)
   warnings.push("Ad group được tạo ở trạng thái TẠM DỪNG.")
   if (!input.context_hints?.length) warnings.push("Chưa có context_hints - OpenAI sẽ tự suy ra ngữ cảnh từ quảng cáo/landing page.")
   const body: Record<string, unknown> = {
@@ -438,6 +440,8 @@ type UpdateAdGroupInput = z.infer<typeof updateAdGroupInput>
 async function runUpdateAdGroup(ctx: Ctx, input: UpdateAdGroupInput, opts: MutationOptions): Promise<MutationResult> {
   const raw = await fetchRaw<RawAdGroup>(ctx, "ad_group", input.ad_group_id)
   const { body, changes, warnings } = await planAdGroupUpdate(ctx, input, raw)
+  // the bid actually paid = merged max_bid × largest merged multiplier (a multiplier-only change counts too)
+  if (body.bidding_config) guardEffectiveBid(opts, raw.bidding_config, body.bidding_config as RawBiddingConfig, ctx.account.currency)
   if (changes.length === 0) {
     warnings.push("Không có thay đổi so với hiện tại.")
     return { preview: !!opts.dryRun, changes, warnings }

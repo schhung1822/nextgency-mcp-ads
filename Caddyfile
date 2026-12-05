@@ -14,19 +14,20 @@
 	# Log mặc định (gồm http.log.error khi upstream lỗi/timeout): cũng che key MCP và token link tạm video
 	# (/dl/<token>/…) trong path, Referer
 	# và nội dung lỗi — access log bên dưới đã có bộ lọc riêng. Cũng che auth_code (mã uỷ quyền TikTok dùng
-	# 1 lần, TikTok chuyển hướng về /connections/new?auth_code=…): mỗi trường chỉ có 1 bộ lọc nên gộp 2 mẫu
+	# 1 lần, TikTok chuyển hướng về /connections/new?auth_code=…) và code (OAuth TikTok Social, /api/tiktok-social/callback?code=…):
+	# mỗi trường chỉ có 1 bộ lọc nên gộp 2 mẫu
 	# trong 1 regexp (nhóm không khớp thay bằng chuỗi rỗng).
 	log default {
 		output stderr
 		format filter {
 			wrap json
 			fields {
-				request>uri regexp "^(/mcp/|/dl/)[^/?#]+|([?&]auth_code=)[^&#]*" "${1}${2}[redacted]"
-				request>headers>Referer regexp "(/mcp/|/dl/)[^/?#\s\"]+|([?&]auth_code=)[^&#\s\"]*" "${1}${2}[redacted]"
+				request>uri regexp "^(/mcp/|/dl/)[^/?#]+|([?&](?:auth_)?code=)[^&#]*" "${1}${2}[redacted]"
+				request>headers>Referer regexp "(/mcp/|/dl/)[^/?#\s\"]+|([?&](?:auth_)?code=)[^&#\s\"]*" "${1}${2}[redacted]"
 				request>headers>Authorization delete
 				request>headers>Cookie delete
-				error regexp "(/mcp/|/dl/)[^/?#\s\"]+|([?&]auth_code=)[^&#\s\"]*" "${1}${2}[redacted]"
-				msg regexp "(/mcp/|/dl/)[^/?#\s\"]+|([?&]auth_code=)[^&#\s\"]*" "${1}${2}[redacted]"
+				error regexp "(/mcp/|/dl/)[^/?#\s\"]+|([?&](?:auth_)?code=)[^&#\s\"]*" "${1}${2}[redacted]"
+				msg regexp "(/mcp/|/dl/)[^/?#\s\"]+|([?&](?:auth_)?code=)[^&#\s\"]*" "${1}${2}[redacted]"
 			}
 		}
 	}
@@ -46,8 +47,8 @@
 	log {
 		output stdout
 		format filter {
-			request>uri regexp "^(/mcp/|/dl/)[^/?#]+|([?&]auth_code=)[^&#]*" "${1}${2}[redacted]"
-			request>headers>Referer regexp "(/mcp/|/dl/)[^/?#]+|([?&]auth_code=)[^&#]*" "${1}${2}[redacted]"
+			request>uri regexp "^(/mcp/|/dl/)[^/?#]+|([?&](?:auth_)?code=)[^&#]*" "${1}${2}[redacted]"
+			request>headers>Referer regexp "(/mcp/|/dl/)[^/?#]+|([?&](?:auth_)?code=)[^&#]*" "${1}${2}[redacted]"
 			request>headers>Authorization delete
 			request>headers>Cookie delete
 			resp_headers>Set-Cookie delete

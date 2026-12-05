@@ -3,6 +3,7 @@
 // (POST /{type}/{id} replaces budget/bidding_config/creative…); 503/timeout → re-read before any retry.
 import { isProviderError, ProviderError } from "../errors"
 import { fromMicros } from "../money"
+import { guardEffectiveBid } from "./bid-cap"
 import type {
   BudgetUpdate,
   FieldChange,
@@ -25,6 +26,7 @@ import {
   type OaLevel,
   type RawAd,
   type RawAdGroup,
+  type RawBiddingConfig,
   type RawCampaign,
   type RawObject,
 } from "./objects"
@@ -197,6 +199,10 @@ export async function updateObject(ctx: Ctx, u: ObjectUpdate, opts: MutationOpti
   if (keys.length === 0) throw invalid("No changes", "Không có thay đổi nào.")
   const raw = await fetchRaw<RawObject>(ctx, level, u.id)
   const { body, changes, warnings } = await planObjectUpdate(ctx, level, raw, c, opts)
+  // bid_amount keeps the stored audience multipliers: check the effective bid (max_bid × largest multiplier)
+  if (body.bidding_config) {
+    guardEffectiveBid(opts, (raw as RawAdGroup).bidding_config, body.bidding_config as RawBiddingConfig, ctx.account.currency)
+  }
   if (changes.length === 0) {
     warnings.push("Giá trị mới trùng giá trị hiện tại - không có gì để cập nhật.")
     return { preview: !!opts.dryRun, changes, warnings, effectiveAt: null }

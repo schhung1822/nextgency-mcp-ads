@@ -1,7 +1,7 @@
 // Every activity_logs action is wired end to end: declared once (ActivityAction), produced somewhere in the
 // server code, labelled in Vietnamese in BOTH places the UI shows it (Logs → "Nhật ký nhân sự" and Account →
 // "Hoạt động của tôi"), filterable by group on the Logs page, and listed in the database documentation.
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -27,6 +27,8 @@ function sourceFiles(dir: string): string[] {
 }
 
 const actions = declaredActions()
+/** the internal docs (.claude/) live only on the maintainer machine, not in the repository checkout (CI) */
+const HAS_DOCS = existsSync(path.join(ROOT, ".claude/docs/03-database-schema.md"))
 
 describe("danh mục activity_logs.action", () => {
   it("đọc được đủ danh mục (65 hành động của 03-database-schema.md §4)", () => {
@@ -61,7 +63,7 @@ describe("danh mục activity_logs.action", () => {
     expect(missing).toEqual([])
   })
 
-  it("tài liệu 03-database-schema.md §4 liệt kê đúng cùng danh mục", () => {
+  it.skipIf(!HAS_DOCS)("tài liệu 03-database-schema.md §4 liệt kê đúng cùng danh mục", () => {
     const doc = read(".claude/docs/03-database-schema.md")
     const section = /## 4\. Danh mục `activity_logs\.action`\n([\s\S]*?)\n##/.exec(doc)?.[1] ?? ""
     // the section also mentions code identifiers in prose (e.g. `hooks.after`): keep action codes only

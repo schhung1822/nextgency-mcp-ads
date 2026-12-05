@@ -99,14 +99,19 @@ export function checkCumulativeBudget(
   )
 }
 
-/** Earliest budget value (before the first successful change) of this object within the last 24 h. */
+/**
+ * Earliest budget value (before the first successful change) of this object within the last 24 h. `sharedKey` (a
+ * shared budget): changes made through ANY object using that budget count too (call logs carry the key).
+ */
 export async function budgetBaseline24h(q: {
   platform: string
   accountExternalId: string
   level: string
   id: string
   type: "daily" | "lifetime"
+  sharedKey?: string
 }): Promise<{ amount: number; type: "daily" | "lifetime" } | null> {
+  const ids = q.sharedKey ? [q.id, q.sharedKey] : [q.id]
   const rows = await db
     .select({ before: sql<string | null>`${mcpCallLogs.response} -> 'result' ->> 'before'` })
     .from(mcpCallLogs)
@@ -117,8 +122,12 @@ export async function budgetBaseline24h(q: {
         eq(mcpCallLogs.toolName, NAME),
         eq(mcpCallLogs.status, "success"),
         gt(mcpCallLogs.createdAt, sql`now() - interval '24 hours'`),
-        sql`${mcpCallLogs.objectIds} @> array[${q.id}]::text[]`,
-        sql`${mcpCallLogs.request} ->> 'level' = ${q.level}`,
+        // shared key: the object itself OR any object of the same shared budget (the level filter is skipped: the key
+        // is unique to the budget)
+        q.sharedKey
+          ? sql`${mcpCallLogs.objectIds} && array[${sql.join(ids.map((i) => sql`${i}`), sql`, `)}]::text[]`
+          : sql`${mcpCallLogs.objectIds} @> array[${q.id}]::text[]`,
+        q.sharedKey ? undefined : sql`${mcpCallLogs.request} ->> 'level' = ${q.level}`,
         sql`${mcpCallLogs.response} -> 'result' ->> 'budget_type' = ${q.type}`
       )
     )
@@ -202,18 +211,34 @@ export function register(server: Parameters<typeof registerToolSpec>[0], tctx: T
         ...writeOptions(env.grant, account),
         // S6: adapters that read the budget themselves (TikTok GMV Max) re-check the % limit + 24 h cumulative rule
         // against THAT value, so a different baseline here cannot widen the change
-        budgetChangeGuard: async (q: { current: number; next: number; currency: string }) => {
+        budgetChangeGuard: async (q: {
+          current: number
+          next: number
+          currency: string
+          type?: "daily" | "lifetime"
+          sharedKey?: string
+        }) => {
           const cur = q.currency.toUpperCase()
+          const type = q.type ?? "daily"
           checkBudgetGuardrails(
             env.grant.settings,
-            { type: "daily", amount: q.current, currency: cur, level: args.level },
-            { type: "daily", amount: q.next, currency: cur }
+            { type, amount: q.current, currency: cur, level: args.level },
+            { type, amount: q.next, currency: cur },
+            // lifetime caps were already checked above with the object's flight
+            type === "lifetime" ? flight : undefined
           )
           if (!pctLimited) return
           checkCumulativeBudget(
             env.grant.settings,
-            await budgetBaseline24h({ platform: account.platform, accountExternalId: account.externalId, level: args.level, id: args.id, type: "daily" }),
-            { type: "daily", amount: q.next, currency: cur }
+            await budgetBaseline24h({
+              platform: account.platform,
+              accountExternalId: account.externalId,
+              level: args.level,
+              id: args.id,
+              type,
+              sharedKey: q.sharedKey,
+            }),
+            { type, amount: q.next, currency: cur }
           )
         },
       }
@@ -232,6 +257,8 @@ export function register(server: Parameters<typeof registerToolSpec>[0], tctx: T
         },
         execute: async (idempotencyKey, meta) => {
           const r = await provider.updateBudget(ctx, update, { ...wopts, idempotencyKey, confirmed: meta.confirmed })
+          // e.g. the shared budget key: the next change through another campaign finds this one in the 24 h history
+          if (r.logObjectIds?.length) env.log.addObjectIds(r.logObjectIds)
           return {
             structured: {
               ...mutationOut(r, guard.warnings),

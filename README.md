@@ -8,7 +8,7 @@
 <h1 align="center">Ads MCP by: Nextgency - Hướng dẫn cài đặt lên VPS</h1>
 
 > [!IMPORTANT]
-> Phần mềm có bản quyền, không phải mã nguồn mở. Chỉ đơn vị được **Nextgency cấp quyền bằng văn bản** mới được cài đặt và sử dụng. Xem [LICENSE](LICENSE).
+> Phần mềm có bản quyền, không phải mã nguồn mở. Chỉ đơn vị được **Nextgency cấp quyền bằng văn bản** mới được cài đặt và sử dụng. Xem [LICENSE](LICENSE). Doanh nghiệp quan tâm đến gói cấp phép và hợp đồng sử dụng, vui lòng liên hệ Nextgency.
 
 Hướng dẫn này viết cho người **không chuyên kỹ thuật**: làm lần lượt từng bước, mỗi lệnh chỉ cần **sao chép và dán**. Toàn bộ mất khoảng 30-45 phút.
 
